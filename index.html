@@ -24,6 +24,66 @@
     </script>
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Natychmiastowe przywrócenie motywu bez mignięcia -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('budget_theme') || localStorage.getItem('kalkulator_budzetu_theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.remove('light');
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.add('light');
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+    <!-- Niezawodne zmienne CSS dla Trybu Jasnego i Ciemnego -->
+    <style>
+        :root {
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --input-bg: #ffffff;
+            --input-border: #cbd5e1;
+        }
+        html.dark, [data-theme="dark"] {
+            --bg-page: #0f172a;
+            --bg-card: #1e293b;
+            --bg-subtle: #0f172a;
+            --border-color: #334155;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --input-bg: #0f172a;
+            --input-border: #475569;
+            color-scheme: dark;
+        }
+        body {
+            background-color: var(--bg-page) !important;
+            color: var(--text-main) !important;
+        }
+        html.dark header, [data-theme="dark"] header {
+            background-color: rgba(15, 23, 42, 0.9) !important;
+            border-color: var(--border-color) !important;
+        }
+        html.dark section, html.dark .kpi-card, [data-theme="dark"] section, [data-theme="dark"] .kpi-card {
+            background-color: var(--bg-card);
+            border-color: var(--border-color);
+        }
+        html.dark input, html.dark select, html.dark option,
+        [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] option {
+            background-color: var(--input-bg) !important;
+            color: var(--text-main) !important;
+            border-color: var(--input-border) !important;
+        }
+        html.dark input::placeholder, [data-theme="dark"] input::placeholder {
+            color: #64748b !important;
+        }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
 
@@ -64,9 +124,10 @@
                     </div>
 
                     <!-- Przełącznik motywu na mobile -->
-                    <button onclick="toggleTheme()" class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Zmień motyw">
-                        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                        <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                    <button type="button" onclick="toggleTheme()" class="lg:hidden px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700" title="Przełącz tryb jasny/ciemny">
+                        <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        <svg class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                        <span class="theme-label">Tryb ciemny</span>
                     </button>
                 </div>
 
@@ -97,9 +158,10 @@
                             Wyczyść
                         </button>
                         <!-- Przełącznik motywu na desktop -->
-                        <button onclick="toggleTheme()" class="hidden lg:flex p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Zmień motyw">
-                            <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                            <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                        <button type="button" onclick="toggleTheme()" class="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700" title="Przełącz tryb jasny/ciemny">
+                            <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                            <svg class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                            <span class="theme-label">Tryb ciemny</span>
                         </button>
                     </div>
                 </div>
@@ -402,7 +464,7 @@
         // STAN APLIKACJI I KONFIGURACJA
         // ==========================================
         const STORAGE_KEY = 'kalkulator_budzetu_osobistego_v1';
-        const THEME_KEY = 'kalkulator_budzetu_theme';
+        const THEME_KEY = 'budget_theme';
 
         const MONTH_NAMES = [
             'Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec',
@@ -486,18 +548,221 @@
         }
 
         // ==========================================
-        // EKSPORT, IMPORT, CZYSZCZENIE
+        // MOTYW JASNY / CIEMNY
         // ==========================================
-        function exportData() {
-            const dataStr = JSON.stringify(allData, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `budzet-osobisty-${getMonthKey()}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Wyeksportowano plik JSON');
+        function applyTheme(isDark) {
+            const html = document.documentElement;
+            const body = document.body;
+            if (isDark) {
+                html.classList.add('dark');
+                html.classList.remove('light');
+                html.setAttribute('data-theme', 'dark');
+                if (body) {
+                    body.classList.add('dark');
+                    body.setAttribute('data-theme', 'dark');
+                }
+            } else {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                html.setAttribute('data-theme', 'light');
+                if (body) {
+                    body.classList.remove('dark');
+                    body.setAttribute('data-theme', 'light');
+                }
+            }
+            document.querySelectorAll('.theme-label').forEach(el => {
+                el.textContent = isDark ? 'Tryb jasny' : 'Tryb ciemny';
+            });
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        }
+
+        function initTheme() {
+            const saved = localStorage.getItem(THEME_KEY) || localStorage.getItem('kalkulator_budzetu_theme');
+            applyTheme(saved === 'dark');
+        }
+
+        function toggleTheme() {
+            const isCurrentlyDark = document.documentElement.classList.contains('dark');
+            applyTheme(!isCurrentlyDark);
+            renderChart();
+        }
+
+        // ==========================================
+        // POWIADOMIENIA TOAST I MODAL POTWIERDZENIA
+        // ==========================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error'
+                ? 'bg-rose-600 text-white'
+                : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900';
+            toast.className = `${bgClass} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transition-all duration-300 pointer-events-auto`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        let confirmCallback = null;
+        function showConfirmModal(title, message, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            confirmCallback = onConfirm;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        document.getElementById('modal-cancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('modal-confirm').addEventListener('click', () => {
+            if (confirmCallback) confirmCallback();
+            closeConfirmModal();
+        });
+
+        // ==========================================
+        // NAWIGACJA MIESIĘCY I OBSŁUGA FORMULARZY
+        // ==========================================
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear -= 1;
+            } else if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear += 1;
+            }
+            cancelExpenseEdit();
+            renderAll();
+        }
+
+        function toggleShareInput() {
+            const isShared = document.getElementById('expense-shared').checked;
+            const wrapper = document.getElementById('share-percent-wrapper');
+            if (isShared) {
+                wrapper.classList.remove('opacity-40', 'pointer-events-none');
+            } else {
+                wrapper.classList.add('opacity-40', 'pointer-events-none');
+            }
+        }
+
+        function handleExpenseSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('expense-edit-id').value;
+            const name = document.getElementById('expense-name').value.trim();
+            const category = document.getElementById('expense-category').value;
+            const totalAmount = parseFloat(document.getElementById('expense-amount').value);
+            const isShared = document.getElementById('expense-shared').checked;
+            const sharePercent = isShared ? (parseFloat(document.getElementById('expense-share').value) || 50) : 100;
+
+            if (!name || isNaN(totalAmount) || totalAmount <= 0) return;
+
+            const data = getCurrentData();
+            if (editId) {
+                const idx = data.expenses.findIndex(item => item.id === editId);
+                if (idx !== -1) {
+                    data.expenses[idx] = { id: editId, name, category, totalAmount, isShared, sharePercent };
+                }
+                cancelExpenseEdit();
+                showToast('Zaktualizowano wydatek');
+            } else {
+                data.expenses.unshift({ id: generateId(), name, category, totalAmount, isShared, sharePercent });
+                document.getElementById('expense-form').reset();
+                document.getElementById('expense-share').value = 50;
+                toggleShareInput();
+                showToast('Dodano wydatek');
+            }
+
+            saveData();
+            renderAll();
+        }
+
+        function editExpense(id) {
+            const data = getCurrentData();
+            const item = data.expenses.find(e => e.id === id);
+            if (!item) return;
+
+            document.getElementById('expense-edit-id').value = item.id;
+            document.getElementById('expense-name').value = item.name;
+            document.getElementById('expense-category').value = item.category;
+            document.getElementById('expense-amount').value = item.totalAmount;
+            document.getElementById('expense-shared').checked = item.isShared;
+            document.getElementById('expense-share').value = item.sharePercent || 50;
+            toggleShareInput();
+
+            document.getElementById('expense-submit-btn').textContent = 'Zapisz zmiany';
+            document.getElementById('expense-cancel-edit').classList.remove('hidden');
+            document.getElementById('expense-name').focus();
+        }
+
+        function cancelExpenseEdit() {
+            document.getElementById('expense-edit-id').value = '';
+            document.getElementById('expense-form').reset();
+            document.getElementById('expense-share').value = 50;
+            toggleShareInput();
+            document.getElementById('expense-submit-btn').textContent = '+ Dodaj wydatek';
+            document.getElementById('expense-cancel-edit').classList.add('hidden');
+        }
+
+        function deleteExpense(id) {
+            const data = getCurrentData();
+            data.expenses = data.expenses.filter(item => item.id !== id);
+            saveData();
+            renderAll();
+            showToast('Usunięto wydatek');
+        }
+
+        function handleIncomeSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('income-name').value.trim();
+            const category = document.getElementById('income-category').value;
+            const amount = parseFloat(document.getElementById('income-amount').value);
+            if (!name || isNaN(amount) || amount <= 0) return;
+
+            getCurrentData().incomes.unshift({ id: generateId(), name, category, amount });
+            e.target.reset();
+            saveData();
+            renderAll();
+            showToast('Dodano przychód');
+        }
+
+        function deleteIncome(id) {
+            const data = getCurrentData();
+            data.incomes = data.incomes.filter(item => item.id !== id);
+            saveData();
+            renderAll();
+            showToast('Usunięto przychód');
+        }
+
+        function handleSavingSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('saving-name').value.trim();
+            const amount = parseFloat(document.getElementById('saving-amount').value);
+            const targetVal = parseFloat(document.getElementById('saving-target').value);
+            const target = (!isNaN(targetVal) && targetVal > 0) ? targetVal : 0;
+            if (!name || isNaN(amount) || amount <= 0) return;
+
+            getCurrentData().savings.unshift({ id: generateId(), name, amount, target });
+            e.target.reset();
+            saveData();
+            renderAll();
+            showToast('Dodano oszczędność');
+        }
+
+        function deleteSaving(id) {
+            const data = getCurrentData();
+            data.savings = data.savings.filter(item => item.id !== id);
+            saveData();
+            renderAll();
+            showToast('Usunięto wpis oszczędnościowy');
         }
 
         document.getElementById('import-file-input').addEventListener('change', function(e) {
@@ -908,80 +1173,6 @@
                     }
                 });
             }
-        }
-            });
-
-            // Oszczędności
-            if (summary.totalSavings > 0) {
-                labels.push('Oszczędności');
-                values.push(summary.totalSavings);
-                colors.push('#6366f1'); // indigo-500
-            }
-
-            // Wolne środki (tylko jeśli dodatnie)
-            if (summary.balance > 0) {
-                labels.push('Wolne środki');
-                values.push(summary.balance);
-                colors.push('#10b981'); // emerald-500
-            }
-
-            if (values.length === 0) {
-                canvas.classList.add('hidden');
-                emptyState.classList.remove('hidden');
-                if (budgetChartInstance) {
-                    budgetChartInstance.destroy();
-                    budgetChartInstance = null;
-                }
-                return;
-            }
-
-            canvas.classList.remove('hidden');
-            emptyState.classList.add('hidden');
-
-            if (budgetChartInstance) {
-                budgetChartInstance.destroy();
-            }
-
-            budgetChartInstance = new Chart(canvas, {
-                type: 'doughnut',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        data: values,
-                        backgroundColor: colors,
-                        borderWidth: 2,
-                        borderColor: isDark ? '#0f172a' : '#ffffff',
-                        hoverOffset: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '65%',
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                color: isDark ? '#cbd5e1' : '#475569',
-                                padding: 14,
-                                usePointStyle: true,
-                                pointStyle: 'circle',
-                                font: { family: 'Inter', size: 11 }
-                            }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const val = context.raw;
-                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                    const pct = total > 0 ? Math.round((val / total) * 100) : 0;
-                                    return ` ${context.label}: ${formatPLN(val)} (${pct}%)`;
-                                }
-                            }
-                        }
-                    }
-                }
-            });
         }
 
         // ==========================================
