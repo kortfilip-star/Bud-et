@@ -93,9 +93,6 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
                             <span class="hidden sm:inline">Import</span>
                         </button>
-                        <button onclick="confirmLoadSample()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Załaduj przykładowe dane do tego miesiąca">
-                            Demo
-                        </button>
                         <button onclick="confirmClearMonth()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 transition" title="Wyczyść ten miesiąc">
                             Wyczyść
                         </button>
@@ -191,9 +188,11 @@
                                 <option value="all">Wszystkie kategorie</option>
                                 <option value="Mieszkanie i rachunki">Mieszkanie i rachunki</option>
                                 <option value="Jedzenie i zakupy">Jedzenie i zakupy</option>
-                                <option value="Transport">Transport</option>
+                                <option value="Transport / Auto">Transport / Auto</option>
                                 <option value="Zdrowie i uroda">Zdrowie i uroda</option>
-                                <option value="Rozrywka i subskrypcje">Rozrywka i subskrypcje</option>
+                                <option value="Rozrywka i wyjścia">Rozrywka i wyjścia</option>
+                                <option value="Subskrypcje">Subskrypcje</option>
+                                <option value="Zakupy osobiste">Zakupy osobiste</option>
                                 <option value="Inne">Inne</option>
                             </select>
                         </div>
@@ -212,9 +211,11 @@
                                 <select id="expense-category" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
                                     <option value="Mieszkanie i rachunki">Mieszkanie i rachunki</option>
                                     <option value="Jedzenie i zakupy">Jedzenie i zakupy</option>
-                                    <option value="Transport">Transport</option>
+                                    <option value="Transport / Auto">Transport / Auto</option>
                                     <option value="Zdrowie i uroda">Zdrowie i uroda</option>
-                                    <option value="Rozrywka i subskrypcje">Rozrywka i subskrypcje</option>
+                                    <option value="Rozrywka i wyjścia">Rozrywka i wyjścia</option>
+                                    <option value="Subskrypcje">Subskrypcje</option>
+                                    <option value="Zakupy osobiste">Zakupy osobiste</option>
                                     <option value="Inne">Inne</option>
                                 </select>
                             </div>
@@ -273,9 +274,10 @@
                             <div class="sm:col-span-3">
                                 <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Kategoria</label>
                                 <select id="income-category" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                    <option value="Etat">Etat</option>
+                                    <option value="Wypłata">Wypłata</option>
                                     <option value="Premia">Premia</option>
-                                    <option value="Dodatkowe">Dodatkowe</option>
+                                    <option value="Zlecenia">Zlecenia</option>
+                                    <option value="Zwroty">Zwroty</option>
                                     <option value="Inne">Inne</option>
                                 </select>
                             </div>
@@ -367,10 +369,21 @@
                 <!-- Wykres kołowy budżetu -->
                 <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
                     <h2 class="text-base font-bold text-slate-900 dark:text-white mb-4">Rozkład Twojego Budżetu</h2>
-                    <div class="relative w-full aspect-square max-h-[300px] mx-auto flex items-center justify-center">
+                    <div class="relative w-full aspect-square max-h-[280px] mx-auto flex items-center justify-center">
                         <canvas id="budgetChart"></canvas>
-                        <div id="chart-empty-state" class="hidden text-center text-xs text-slate-400">
-                            Dodaj przychody lub wydatki,<br>aby zobaczyć wykres.
+                        <div id="chart-empty-state" class="hidden text-center text-xs text-slate-400 px-4">
+                            Dodaj pierwsze wpisy, aby zobaczyć wykresy.
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Wykres słupkowy porównania -->
+                <section class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white mb-4">Porównanie Miesiąca</h2>
+                    <div class="relative w-full h-[220px] flex items-center justify-center">
+                        <canvas id="comparisonChart"></canvas>
+                        <div id="bar-chart-empty-state" class="hidden text-center text-xs text-slate-400 px-4">
+                            Dodaj pierwsze wpisy, aby zobaczyć wykresy.
                         </div>
                     </div>
                 </section>
@@ -399,9 +412,11 @@
         const CATEGORY_COLORS = {
             'Mieszkanie i rachunki': '#f59e0b', // amber-500
             'Jedzenie i zakupy': '#f97316',     // orange-500
-            'Transport': '#06b6d4',             // cyan-500
+            'Transport / Auto': '#06b6d4',      // cyan-500
             'Zdrowie i uroda': '#ec4899',       // pink-500
-            'Rozrywka i subskrypcje': '#8b5cf6',// violet-500
+            'Rozrywka i wyjścia': '#8b5cf6',    // violet-500
+            'Subskrypcje': '#3b82f6',           // blue-500
+            'Zakupy osobiste': '#14b8a6',       // teal-500
             'Inne': '#64748b'                   // slate-500
         };
 
@@ -409,29 +424,7 @@
         let currentYear = 2026;
         let currentMonth = 11; // 0-indexed (11 = Grudzień)
         let budgetChartInstance = null;
-
-        // ==========================================
-        // PRZYKŁADOWE DANE STARTOWE
-        // ==========================================
-        function getSampleMonthData() {
-            return {
-                incomes: [
-                    { id: generateId(), name: 'Wypłata (Etat)', category: 'Etat', amount: 6500 }
-                ],
-                expenses: [
-                    { id: generateId(), name: 'Czynsz i opłaty', category: 'Mieszkanie i rachunki', totalAmount: 2800, isShared: true, sharePercent: 50 },
-                    { id: generateId(), name: 'Zakupy spożywcze', category: 'Jedzenie i zakupy', totalAmount: 1600, isShared: true, sharePercent: 50 },
-                    { id: generateId(), name: 'Internet światłowodowy', category: 'Mieszkanie i rachunki', totalAmount: 80, isShared: true, sharePercent: 50 },
-                    { id: generateId(), name: 'Karnet na siłownię', category: 'Zdrowie i uroda', totalAmount: 150, isShared: false, sharePercent: 100 },
-                    { id: generateId(), name: 'Spotify', category: 'Rozrywka i subskrypcje', totalAmount: 24, isShared: false, sharePercent: 100 },
-                    { id: generateId(), name: 'Paliwo / Komunikacja', category: 'Transport', totalAmount: 250, isShared: false, sharePercent: 100 }
-                ],
-                savings: [
-                    { id: generateId(), name: 'Poduszka finansowa', amount: 800, target: 10000 },
-                    { id: generateId(), name: 'Wakacje', amount: 400, target: 4000 }
-                ]
-            };
-        }
+        let barChartInstance = null;
 
         function getEmptyMonthData() {
             return { incomes: [], expenses: [], savings: [] };
@@ -485,239 +478,15 @@
                 if (raw) {
                     allData = JSON.parse(raw);
                 } else {
-                    // Pierwsze uruchomienie - załaduj przykładowe dane dla bieżącego miesiąca
                     allData = {};
-                    allData[getMonthKey()] = getSampleMonthData();
-                    saveData();
                 }
             } catch (e) {
                 allData = {};
-                allData[getMonthKey()] = getSampleMonthData();
             }
         }
 
         // ==========================================
-        // POWIADOMIENIA (TOAST) I MODAL
-        // ==========================================
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const bgClass = type === 'error'
-                ? 'bg-rose-600 text-white'
-                : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900';
-
-            toast.className = `${bgClass} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
-            toast.textContent = message;
-            container.appendChild(toast);
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('translate-y-2', 'opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        function showConfirmModal(title, message, onConfirm) {
-            const modal = document.getElementById('confirm-modal');
-            document.getElementById('modal-title').textContent = title;
-            document.getElementById('modal-message').textContent = message;
-
-            const confirmBtn = document.getElementById('modal-confirm');
-            const cancelBtn = document.getElementById('modal-cancel');
-
-            const close = () => {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            };
-
-            confirmBtn.onclick = () => {
-                close();
-                onConfirm();
-            };
-            cancelBtn.onclick = close;
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        // ==========================================
-        // MOTYW JASNY / CIEMNY
-        // ==========================================
-        function initTheme() {
-            const saved = localStorage.getItem(THEME_KEY);
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (saved === 'dark' || (!saved && prefersDark)) {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
-        }
-
-        function toggleTheme() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-            renderChart(); // Odśwież kolory legendy wykresu
-        }
-
-        // ==========================================
-        // NAWIGACJA PO MIESIĄCACH
-        // ==========================================
-        function changeMonth(delta) {
-            currentMonth += delta;
-            if (currentMonth < 0) {
-                currentMonth = 11;
-                currentYear--;
-            } else if (currentMonth > 11) {
-                currentMonth = 0;
-                currentYear++;
-            }
-            cancelExpenseEdit();
-            renderAll();
-        }
-
-        // ==========================================
-        // OBSŁUGA FORMULARZY (CRUD)
-        // ==========================================
-        function toggleShareInput() {
-            const isShared = document.getElementById('expense-shared').checked;
-            const wrapper = document.getElementById('share-percent-wrapper');
-            if (isShared) {
-                wrapper.classList.remove('opacity-40', 'pointer-events-none');
-            } else {
-                wrapper.classList.add('opacity-40', 'pointer-events-none');
-            }
-        }
-
-        function handleExpenseSubmit(e) {
-            e.preventDefault();
-            const data = getCurrentData();
-            const editId = document.getElementById('expense-edit-id').value;
-            const name = document.getElementById('expense-name').value.trim();
-            const category = document.getElementById('expense-category').value;
-            const totalAmount = parseFloat(document.getElementById('expense-amount').value);
-            const isShared = document.getElementById('expense-shared').checked;
-            const sharePercent = isShared ? (parseFloat(document.getElementById('expense-share').value) || 50) : 100;
-
-            if (!name || isNaN(totalAmount) || totalAmount <= 0) return;
-
-            if (editId) {
-                const idx = data.expenses.findIndex(item => item.id === editId);
-                if (idx !== -1) {
-                    data.expenses[idx] = { id: editId, name, category, totalAmount, isShared, sharePercent };
-                    showToast('Zaktualizowano wydatek');
-                }
-                cancelExpenseEdit();
-            } else {
-                data.expenses.unshift({
-                    id: generateId(),
-                    name,
-                    category,
-                    totalAmount,
-                    isShared,
-                    sharePercent
-                });
-                showToast('Dodano wydatek');
-            }
-
-            e.target.reset();
-            document.getElementById('expense-share').value = 50;
-            toggleShareInput();
-            saveData();
-            renderAll();
-        }
-
-        function editExpense(id) {
-            const data = getCurrentData();
-            const item = data.expenses.find(e => e.id === id);
-            if (!item) return;
-
-            document.getElementById('expense-edit-id').value = item.id;
-            document.getElementById('expense-name').value = item.name;
-            document.getElementById('expense-category').value = item.category;
-            document.getElementById('expense-amount').value = item.totalAmount;
-            document.getElementById('expense-shared').checked = item.isShared;
-            document.getElementById('expense-share').value = item.isShared ? item.sharePercent : 50;
-            toggleShareInput();
-
-            document.getElementById('expense-submit-btn').textContent = 'Zapisz zmiany';
-            document.getElementById('expense-cancel-edit').classList.remove('hidden');
-            document.getElementById('expense-name').focus();
-        }
-
-        function cancelExpenseEdit() {
-            document.getElementById('expense-edit-id').value = '';
-            document.getElementById('expense-form').reset();
-            document.getElementById('expense-share').value = 50;
-            toggleShareInput();
-            document.getElementById('expense-submit-btn').textContent = '+ Dodaj wydatek';
-            document.getElementById('expense-cancel-edit').classList.add('hidden');
-        }
-
-        function deleteExpense(id) {
-            const data = getCurrentData();
-            data.expenses = data.expenses.filter(item => item.id !== id);
-            if (document.getElementById('expense-edit-id').value === id) {
-                cancelExpenseEdit();
-            }
-            saveData();
-            renderAll();
-            showToast('Usunięto wydatek');
-        }
-
-        function handleIncomeSubmit(e) {
-            e.preventDefault();
-            const data = getCurrentData();
-            const name = document.getElementById('income-name').value.trim();
-            const category = document.getElementById('income-category').value;
-            const amount = parseFloat(document.getElementById('income-amount').value);
-
-            if (!name || isNaN(amount) || amount <= 0) return;
-
-            data.incomes.unshift({ id: generateId(), name, category, amount });
-            e.target.reset();
-            saveData();
-            renderAll();
-            showToast('Dodano przychód');
-        }
-
-        function deleteIncome(id) {
-            const data = getCurrentData();
-            data.incomes = data.incomes.filter(item => item.id !== id);
-            saveData();
-            renderAll();
-            showToast('Usunięto przychód');
-        }
-
-        function handleSavingSubmit(e) {
-            e.preventDefault();
-            const data = getCurrentData();
-            const name = document.getElementById('saving-name').value.trim();
-            const amount = parseFloat(document.getElementById('saving-amount').value);
-            const targetVal = document.getElementById('saving-target').value;
-            const target = targetVal ? parseFloat(targetVal) : 0;
-
-            if (!name || isNaN(amount) || amount <= 0) return;
-
-            data.savings.unshift({ id: generateId(), name, amount, target });
-            e.target.reset();
-            saveData();
-            renderAll();
-            showToast('Dodano pozycję oszczędnościową');
-        }
-
-        function deleteSaving(id) {
-            const data = getCurrentData();
-            data.savings = data.savings.filter(item => item.id !== id);
-            saveData();
-            renderAll();
-            showToast('Usunięto pozycję oszczędnościową');
-        }
-
-        // ==========================================
-        // EKSPORT, IMPORT, DEMO, CZYSZCZENIE
+        // EKSPORT, IMPORT, CZYSZCZENIE
         // ==========================================
         function exportData() {
             const dataStr = JSON.stringify(allData, null, 2);
@@ -753,19 +522,6 @@
             reader.readAsText(file);
             e.target.value = '';
         });
-
-        function confirmLoadSample() {
-            showConfirmModal(
-                'Załaduj przykładowe dane',
-                `Czy chcesz zastąpić dane dla miesiąca ${MONTH_NAMES[currentMonth]} ${currentYear} przykładowymi danymi?`,
-                () => {
-                    allData[getMonthKey()] = getSampleMonthData();
-                    saveData();
-                    renderAll();
-                    showToast('Załadowano przykładowe dane');
-                }
-            );
-        }
 
         function confirmClearMonth() {
             showConfirmModal(
@@ -890,7 +646,7 @@
             });
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Brak wydatków spełniających kryteria.</div>`;
+                container.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Brak wydatków w tym miesiącu — dodaj pierwszy powyżej.</div>`;
                 return;
             }
 
@@ -941,7 +697,7 @@
             const data = getCurrentData();
 
             if (data.incomes.length === 0) {
-                container.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">Brak dodanych przychodów w tym miesiącu.</div>`;
+                container.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">Brak przychodów w tym miesiącu — dodaj pierwszy powyżej.</div>`;
                 return;
             }
 
@@ -966,7 +722,7 @@
             const data = getCurrentData();
 
             if (data.savings.length === 0) {
-                container.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">Brak pozycji oszczędnościowych w tym miesiącu.</div>`;
+                container.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">Brak wpisów oszczędnościowych w tym miesiącu — dodaj pierwszy powyżej.</div>`;
                 return;
             }
 
@@ -1001,6 +757,8 @@
         function renderChart(summary = calculateSummary()) {
             const canvas = document.getElementById('budgetChart');
             const emptyState = document.getElementById('chart-empty-state');
+            const barCanvas = document.getElementById('comparisonChart');
+            const barEmptyState = document.getElementById('bar-chart-empty-state');
             const isDark = document.documentElement.classList.contains('dark');
 
             const labels = [];
@@ -1014,6 +772,143 @@
                     values.push(val);
                     colors.push(CATEGORY_COLORS[cat] || '#64748b');
                 }
+            });
+
+            // Oszczędności
+            if (summary.totalSavings > 0) {
+                labels.push('Oszczędności');
+                values.push(summary.totalSavings);
+                colors.push('#6366f1'); // indigo-500
+            }
+
+            // Wolne środki (tylko jeśli dodatnie)
+            if (summary.balance > 0) {
+                labels.push('Wolne środki');
+                values.push(summary.balance);
+                colors.push('#10b981'); // emerald-500
+            }
+
+            if (values.length === 0) {
+                canvas.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                if (budgetChartInstance) {
+                    budgetChartInstance.destroy();
+                    budgetChartInstance = null;
+                }
+            } else {
+                canvas.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+
+                if (budgetChartInstance) {
+                    budgetChartInstance.destroy();
+                }
+
+                budgetChartInstance = new Chart(canvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: values,
+                            backgroundColor: colors,
+                            borderWidth: 2,
+                            borderColor: isDark ? '#0f172a' : '#ffffff',
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '65%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: isDark ? '#cbd5e1' : '#475569',
+                                    padding: 14,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle',
+                                    font: { family: 'Inter', size: 11 }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const val = context.raw;
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+                                        return ` ${context.label}: ${formatPLN(val)} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Wykres słupkowy porównania
+            const hasAnyData = summary.totalIncome > 0 || summary.totalMyExpenses > 0 || summary.totalSavings > 0;
+            if (!hasAnyData) {
+                barCanvas.classList.add('hidden');
+                barEmptyState.classList.remove('hidden');
+                if (barChartInstance) {
+                    barChartInstance.destroy();
+                    barChartInstance = null;
+                }
+            } else {
+                barCanvas.classList.remove('hidden');
+                barEmptyState.classList.add('hidden');
+
+                if (barChartInstance) {
+                    barChartInstance.destroy();
+                }
+
+                barChartInstance = new Chart(barCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Przychody', 'Własne', 'Wspólne', 'Oszczędn.'],
+                        datasets: [{
+                            data: [
+                                summary.totalIncome,
+                                summary.individualExpenses,
+                                summary.mySharedExpenses,
+                                summary.totalSavings
+                            ],
+                            backgroundColor: ['#10b981', '#64748b', '#f59e0b', '#6366f1'],
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => ` ${formatPLN(ctx.raw)}`
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: isDark ? '#1e293b' : '#f1f5f9' },
+                                ticks: {
+                                    color: isDark ? '#94a3b8' : '#64748b',
+                                    font: { family: 'Inter', size: 11 }
+                                }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: {
+                                    color: isDark ? '#cbd5e1' : '#475569',
+                                    font: { family: 'Inter', size: 11 }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
             });
 
             // Oszczędności
