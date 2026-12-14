@@ -465,31 +465,31 @@
                 <!-- Global KPI 1 -->
                 <div class="app-card border rounded-2xl p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Łącznie zaoszczędzono</span>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Łączne oszczędności</span>
                         <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm">💎</span>
                     </div>
                     <div id="gkpi-total" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">0,00 zł</div>
-                    <p class="text-xs text-muted mt-1">Wszystkie miesiące + salda startowe</p>
+                    <p id="gkpi-total-sub" class="text-xs text-muted mt-1">Stan na wybrany miesiąc</p>
                 </div>
 
                 <!-- Global KPI 2 -->
                 <div class="app-card border rounded-2xl p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Łączny postęp celów</span>
-                        <span class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm">🎯</span>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Zmiana w wybranym mies.</span>
+                        <span class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-sm">🔄</span>
                     </div>
-                    <div id="gkpi-progress-pct" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">0%</div>
-                    <p id="gkpi-progress-sub" class="text-xs text-muted mt-1">0,00 zł / 0,00 zł</p>
+                    <div id="gkpi-month-change" class="text-2xl font-bold">0,00 zł</div>
+                    <p id="gkpi-month-change-sub" class="text-xs text-muted mt-1">Z poprzednich mies.: 0,00 zł</p>
                 </div>
 
                 <!-- Global KPI 3 -->
                 <div class="app-card border rounded-2xl p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Przeniesiono vs Bieżący</span>
-                        <span class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-sm">🔄</span>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Liczba skarbonek</span>
+                        <span class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm">🏦</span>
                     </div>
-                    <div id="gkpi-rollover" class="text-xl font-bold">0,00 zł</div>
-                    <p id="gkpi-rollover-sub" class="text-xs text-muted mt-1">W bieżącym mies.: +0,00 zł</p>
+                    <div id="gkpi-goals-count" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">0</div>
+                    <p id="gkpi-goals-count-sub" class="text-xs text-muted mt-1">Cele z kwotą: 0 • Systematyczne: 0</p>
                 </div>
 
                 <!-- Global KPI 4 -->
@@ -507,21 +507,31 @@
             <section class="app-card border rounded-2xl p-5 shadow-sm">
                 <div class="flex items-center justify-between mb-4">
                     <div>
-                        <h2 id="goal-form-title" class="text-base font-bold">Dodaj nowy cel oszczędnościowy (Skarbonkę)</h2>
-                        <p class="text-xs text-muted">Twoje cele pamiętają wpłaty ze wszystkich miesięcy i automatycznie przenoszą saldo dalej.</p>
+                        <h2 id="goal-form-title" class="text-base font-bold">Dodaj nową skarbonkę / cel oszczędnościowy</h2>
+                        <p class="text-xs text-muted">Możesz ustawić konkretną kwotę docelową lub wybrać systematyczne odkładanie bez pułapu finansowego.</p>
                     </div>
                     <button type="button" id="goal-cancel-edit-btn" onclick="cancelGoalEdit()" class="hidden px-3 py-1.5 rounded-xl text-xs font-medium app-subtle border hover:opacity-80">
                         Anuluj edycję
                     </button>
                 </div>
 
+                <!-- Przełącznik trybu: Cel z kwotą vs Systematyczne odkładanie -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 rounded-xl app-subtle border mb-4">
+                    <button type="button" id="goal-mode-target-btn" onclick="setGoalFormMode(true)" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow-sm">
+                        🎯 Cel z kwotą docelową
+                    </button>
+                    <button type="button" id="goal-mode-ongoing-btn" onclick="setGoalFormMode(false)" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition text-muted hover:opacity-80">
+                        ♾️ Systematyczne odkładanie (bez celu finansowego)
+                    </button>
+                </div>
+
                 <form id="goal-form" onsubmit="handleGoalSubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                     <input type="hidden" id="goal-edit-id" value="">
-                    <div class="sm:col-span-3">
-                        <label for="goal-name" class="block text-xs font-medium text-muted mb-1">Nazwa celu</label>
-                        <input type="text" id="goal-name" required placeholder="np. Poduszka, Wakacje, Auto" class="app-input w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <div id="goal-name-col" class="sm:col-span-3">
+                        <label for="goal-name" class="block text-xs font-medium text-muted mb-1">Nazwa skarbonki / celu</label>
+                        <input type="text" id="goal-name" required placeholder="np. Poduszka, IKE, Wakacje" class="app-input w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
-                    <div class="sm:col-span-2">
+                    <div id="goal-target-col" class="sm:col-span-2">
                         <label for="goal-target" class="block text-xs font-medium text-muted mb-1">Kwota docelowa (zł)</label>
                         <input type="number" id="goal-target" required min="1" step="0.01" placeholder="10000" class="app-input w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
@@ -537,8 +547,9 @@
                             <option value="🚗">🚗 Samochód</option>
                             <option value="🏠">🏠 Mieszkanie</option>
                             <option value="📱">📱 Elektronika</option>
-                            <option value="📈">📈 Inwestycje</option>
+                            <option value="📈">📈 Inwestycje / IKE</option>
                             <option value="🎓">🎓 Rozwój</option>
+                            <option value="🐷">🐷 Skarbonka</option>
                             <option value="🎯">🎯 Inny cel</option>
                         </select>
                     </div>
@@ -548,7 +559,7 @@
                     </div>
                     <div class="sm:col-span-2">
                         <button type="submit" id="goal-submit-btn" class="w-full px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
-                            + Dodaj cel
+                            + Dodaj skarbonkę
                         </button>
                     </div>
                 </form>
@@ -673,6 +684,7 @@
         let activeTab = 'budget'; // 'budget' | 'savings'
         let expenseFormType = 'individual'; // 'individual' | 'shared'
         let expenseFilter = 'all'; // 'all' | 'individual' | 'shared'
+        let goalFormHasTarget = true; // true = cel z kwotą, false = systematyczne odkładanie
 
         // Bieżący miesiąc ustawiony na aktualną datę urządzenia
         const nowDate = new Date();
@@ -734,6 +746,22 @@
             }
         }
 
+        // Bezpieczna normalizacja starszych celów (migracja hasTarget / targetAmount)
+        function normalizeGoal(goal) {
+            const rawTarget = Number(goal && goal.targetAmount);
+            const hasTarget = typeof (goal && goal.hasTarget) === 'boolean'
+                ? goal.hasTarget
+                : (rawTarget > 0);
+            return {
+                ...goal,
+                hasTarget,
+                targetAmount: hasTarget && rawTarget > 0 ? rawTarget : null,
+                initialBalance: Math.max(0, Number(goal && goal.initialBalance) || 0),
+                icon: (goal && goal.icon) || (hasTarget ? '🎯' : '🐷'),
+                color: (goal && goal.color) || '#10b981'
+            };
+        }
+
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -744,7 +772,7 @@
                 const parsed = JSON.parse(raw);
                 appState = {
                     months: (parsed && typeof parsed.months === 'object' && parsed.months) ? parsed.months : {},
-                    goals: Array.isArray(parsed && parsed.goals) ? parsed.goals : [],
+                    goals: Array.isArray(parsed && parsed.goals) ? parsed.goals.map(normalizeGoal) : [],
                     savingsTransactions: Array.isArray(parsed && parsed.savingsTransactions) ? parsed.savingsTransactions : []
                 };
             } catch (e) {
@@ -1005,6 +1033,7 @@
         function handleQuickSavingSubmit(e) {
             e.preventDefault();
             const goalId = document.getElementById('quick-saving-goal').value;
+            const type = document.getElementById('quick-saving-type').value || 'deposit';
             const amount = parseFloat(document.getElementById('quick-saving-amount').value);
             const note = document.getElementById('quick-saving-note').value.trim();
             if (!goalId || isNaN(amount) || amount <= 0) return;
@@ -1013,7 +1042,7 @@
                 id: generateId(),
                 goalId,
                 monthKey: getMonthKey(),
-                type: 'deposit',
+                type,
                 amount,
                 note,
                 createdAt: Date.now()
@@ -1022,34 +1051,61 @@
             e.target.reset();
             saveState();
             renderAll();
-            showToast('Wpłacono na cel oszczędnościowy');
+            showToast(type === 'deposit' ? 'Wpłacono na skarbonkę' : 'Zarejestrowano wypłatę ze skarbonki');
         }
 
         // ==========================================
         // ZAKŁADKA 2: CELE (SKARBONKI) I OPERACJE
         // ==========================================
+        function setGoalFormMode(hasTarget) {
+            goalFormHasTarget = Boolean(hasTarget);
+            const targetBtn = document.getElementById('goal-mode-target-btn');
+            const ongoingBtn = document.getElementById('goal-mode-ongoing-btn');
+            const targetCol = document.getElementById('goal-target-col');
+            const targetInput = document.getElementById('goal-target');
+            const nameCol = document.getElementById('goal-name-col');
+
+            if (goalFormHasTarget) {
+                targetBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow-sm';
+                ongoingBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition text-muted hover:opacity-80';
+                targetCol.classList.remove('hidden');
+                targetInput.required = true;
+                nameCol.className = 'sm:col-span-3';
+            } else {
+                ongoingBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow-sm';
+                targetBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition text-muted hover:opacity-80';
+                targetCol.classList.add('hidden');
+                targetInput.required = false;
+                targetInput.value = '';
+                nameCol.className = 'sm:col-span-5';
+            }
+        }
+
         function handleGoalSubmit(e) {
             e.preventDefault();
             const editId = document.getElementById('goal-edit-id').value;
             const name = document.getElementById('goal-name').value.trim();
-            const targetAmount = parseFloat(document.getElementById('goal-target').value);
+            const hasTarget = goalFormHasTarget;
+            const targetAmount = hasTarget ? parseFloat(document.getElementById('goal-target').value) : null;
             const initialBalance = Math.max(0, parseFloat(document.getElementById('goal-initial').value) || 0);
             const icon = document.getElementById('goal-icon').value;
             const color = document.getElementById('goal-color').value || '#10b981';
 
-            if (!name || isNaN(targetAmount) || targetAmount <= 0) return;
+            if (!name) return;
+            if (hasTarget && (isNaN(targetAmount) || targetAmount <= 0)) return;
 
             if (editId) {
                 const idx = appState.goals.findIndex(g => g.id === editId);
                 if (idx !== -1) {
-                    appState.goals[idx] = { ...appState.goals[idx], name, targetAmount, initialBalance, icon, color };
+                    appState.goals[idx] = { ...appState.goals[idx], name, hasTarget, targetAmount, initialBalance, icon, color };
                 }
                 cancelGoalEdit();
-                showToast('Zaktualizowano cel');
+                showToast('Zaktualizowano skarbonkę');
             } else {
                 appState.goals.push({
                     id: generateId(),
                     name,
+                    hasTarget,
                     targetAmount,
                     initialBalance,
                     icon,
@@ -1058,7 +1114,8 @@
                 e.target.reset();
                 document.getElementById('goal-initial').value = 0;
                 document.getElementById('goal-color').value = '#10b981';
-                showToast('Dodano nowy cel oszczędnościowy');
+                setGoalFormMode(hasTarget);
+                showToast(hasTarget ? 'Dodano nowy cel oszczędnościowy' : 'Dodano skarbonkę systematycznego odkładania');
             }
 
             saveState();
@@ -1068,14 +1125,17 @@
         function editGoal(id) {
             const goal = appState.goals.find(g => g.id === id);
             if (!goal) return;
+            const isTargetMode = goal.hasTarget !== false && Number(goal.targetAmount) > 0;
+            setGoalFormMode(isTargetMode);
+
             document.getElementById('goal-edit-id').value = goal.id;
             document.getElementById('goal-name').value = goal.name;
-            document.getElementById('goal-target').value = goal.targetAmount;
+            document.getElementById('goal-target').value = isTargetMode ? goal.targetAmount : '';
             document.getElementById('goal-initial').value = goal.initialBalance || 0;
             document.getElementById('goal-icon').value = goal.icon || '🎯';
             document.getElementById('goal-color').value = goal.color || '#10b981';
 
-            document.getElementById('goal-form-title').textContent = `Edycja celu: ${goal.name}`;
+            document.getElementById('goal-form-title').textContent = `Edycja skarbonki: ${goal.name}`;
             document.getElementById('goal-submit-btn').textContent = 'Zapisz zmiany';
             document.getElementById('goal-cancel-edit-btn').classList.remove('hidden');
             document.getElementById('goal-name').focus();
@@ -1086,8 +1146,9 @@
             document.getElementById('goal-form').reset();
             document.getElementById('goal-initial').value = 0;
             document.getElementById('goal-color').value = '#10b981';
-            document.getElementById('goal-form-title').textContent = 'Dodaj nowy cel oszczędnościowy (Skarbonkę)';
-            document.getElementById('goal-submit-btn').textContent = '+ Dodaj cel';
+            setGoalFormMode(true);
+            document.getElementById('goal-form-title').textContent = 'Dodaj nową skarbonkę / cel oszczędnościowy';
+            document.getElementById('goal-submit-btn').textContent = '+ Dodaj skarbonkę';
             document.getElementById('goal-cancel-edit-btn').classList.add('hidden');
         }
 
@@ -1216,22 +1277,60 @@
 
             let prevMonthsNet = 0;
             let currentMonthNet = 0;
+            let futureMonthsNet = 0;
             let allTxNet = 0;
+
+            const depositMonthsMap = {};
+            let depositedThisMonth = false;
 
             goalTx.forEach(t => {
                 const signed = t.type === 'deposit' ? t.amount : -t.amount;
                 allTxNet += signed;
-                if (t.monthKey < refMonthKey) prevMonthsNet += signed;
-                else if (t.monthKey === refMonthKey) currentMonthNet += signed;
+                if (t.monthKey < refMonthKey) {
+                    prevMonthsNet += signed;
+                } else if (t.monthKey === refMonthKey) {
+                    currentMonthNet += signed;
+                    if (t.type === 'deposit' && t.amount > 0) depositedThisMonth = true;
+                } else {
+                    futureMonthsNet += signed;
+                }
+
+                if (t.type === 'deposit' && t.amount > 0) {
+                    depositMonthsMap[t.monthKey] = (depositMonthsMap[t.monthKey] || 0) + t.amount;
+                }
             });
 
             const fromPrevious = initial + prevMonthsNet;
-            const totalSaved = initial + allTxNet;
-            const target = Number(goal.targetAmount) || 0;
-            const pct = target > 0 ? Math.min(100, Math.max(0, Math.round((totalSaved / target) * 100))) : 0;
-            const remaining = Math.max(0, target - totalSaved);
+            const upToRefMonth = fromPrevious + currentMonthNet;
+            const totalAllTime = initial + allTxNet;
+            const hasFutureTx = futureMonthsNet !== 0;
 
-            return { fromPrevious, currentMonthNet, totalSaved, target, pct, remaining };
+            const hasTarget = goal.hasTarget !== false && Number(goal.targetAmount) > 0;
+            const target = hasTarget ? Number(goal.targetAmount) : null;
+            const pct = hasTarget && target > 0 ? Math.min(100, Math.max(0, Math.round((upToRefMonth / target) * 100))) : null;
+            const remaining = hasTarget ? Math.max(0, target - upToRefMonth) : null;
+
+            const depositMonthsKeys = Object.keys(depositMonthsMap);
+            const depositMonthsCount = depositMonthsKeys.length;
+            const avgDepositMonth = depositMonthsCount > 0
+                ? Object.values(depositMonthsMap).reduce((a, b) => a + b, 0) / depositMonthsCount
+                : 0;
+
+            return {
+                hasTarget,
+                fromPrevious,
+                currentMonthNet,
+                upToRefMonth,
+                totalSaved: upToRefMonth,
+                totalAllTime,
+                hasFutureTx,
+                target,
+                pct,
+                remaining,
+                depositMonthsCount,
+                avgDepositMonth,
+                depositedThisMonth
+            };
         }
 
         // ==========================================
@@ -1358,14 +1457,21 @@
                 const options = appState.goals.map(g => `<option value="${g.id}">${g.icon || '🎯'} ${escapeHtml(g.name)}</option>`).join('');
                 formBox.innerHTML = `
                     <form onsubmit="handleQuickSavingSubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                        <div class="sm:col-span-4">
-                            <label for="quick-saving-goal" class="block text-xs font-medium text-muted mb-1">Wybierz cel</label>
+                        <div class="sm:col-span-3">
+                            <label for="quick-saving-goal" class="block text-xs font-medium text-muted mb-1">Wybierz skarbonkę</label>
                             <select id="quick-saving-goal" required class="app-input w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 ${options}
                             </select>
                         </div>
-                        <div class="sm:col-span-3">
-                            <label for="quick-saving-amount" class="block text-xs font-medium text-muted mb-1">Kwota wpłaty (zł)</label>
+                        <div class="sm:col-span-2">
+                            <label for="quick-saving-type" class="block text-xs font-medium text-muted mb-1">Operacja</label>
+                            <select id="quick-saving-type" class="app-input w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="deposit">Wpłata (+)</option>
+                                <option value="withdraw">Wypłata (−)</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="quick-saving-amount" class="block text-xs font-medium text-muted mb-1">Kwota (zł)</label>
                             <input type="number" id="quick-saving-amount" required min="0.01" step="0.01" placeholder="0.00" class="app-input w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div class="sm:col-span-3">
@@ -1374,7 +1480,7 @@
                         </div>
                         <div class="sm:col-span-2">
                             <button type="submit" class="w-full px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
-                                + Odłóż
+                                Zapisz
                             </button>
                         </div>
                     </form>
@@ -1410,20 +1516,22 @@
 
         function renderSavingsTab() {
             const refMonth = getMonthKey();
-            let grandTotalSaved = 0;
-            let grandTotalTarget = 0;
+            let grandTotalUpToRef = 0;
+            let grandTotalAllTime = 0;
             let grandFromPrev = 0;
             let grandCurrentMonth = 0;
+            let targetGoalsCount = 0;
+            let ongoingGoalsCount = 0;
 
             appState.goals.forEach(goal => {
                 const st = getGoalStats(goal, refMonth);
-                grandTotalSaved += st.totalSaved;
-                grandTotalTarget += st.target;
+                grandTotalUpToRef += st.upToRefMonth;
+                grandTotalAllTime += st.totalAllTime;
                 grandFromPrev += st.fromPrevious;
                 grandCurrentMonth += st.currentMonthNet;
+                if (st.hasTarget) targetGoalsCount++;
+                else ongoingGoalsCount++;
             });
-
-            const globalPct = grandTotalTarget > 0 ? Math.min(100, Math.max(0, Math.round((grandTotalSaved / grandTotalTarget) * 100))) : 0;
 
             // Średnia miesięczna na podstawie miesięcy, w których były operacje
             const monthlyNets = {};
@@ -1437,12 +1545,22 @@
                 : 0;
 
             // 4 karty globalne
-            document.getElementById('gkpi-total').textContent = formatPLN(grandTotalSaved);
-            document.getElementById('gkpi-progress-pct').textContent = `${globalPct}%`;
-            document.getElementById('gkpi-progress-sub').textContent = `${formatPLN(grandTotalSaved)} / ${formatPLN(grandTotalTarget)}`;
-            document.getElementById('gkpi-rollover').textContent = formatPLN(grandFromPrev);
+            document.getElementById('gkpi-total').textContent = formatPLN(grandTotalUpToRef);
+            document.getElementById('gkpi-total-sub').textContent = grandTotalAllTime !== grandTotalUpToRef
+                ? `Stan na ${formatMonthKeyPL(refMonth)} (ogółem: ${formatPLN(grandTotalAllTime)})`
+                : `Stan na ${formatMonthKeyPL(refMonth)} (z przeniesieniem)`;
+
+            const monthChangeEl = document.getElementById('gkpi-month-change');
             const signCurr = grandCurrentMonth >= 0 ? '+' : '−';
-            document.getElementById('gkpi-rollover-sub').textContent = `W ${formatMonthKeyPL(refMonth)}: ${signCurr}${formatPLN(Math.abs(grandCurrentMonth))}`;
+            monthChangeEl.textContent = `${signCurr}${formatPLN(Math.abs(grandCurrentMonth))}`;
+            monthChangeEl.className = grandCurrentMonth >= 0
+                ? 'text-2xl font-bold text-emerald-600 dark:text-emerald-400'
+                : 'text-2xl font-bold text-rose-600 dark:text-rose-400';
+            document.getElementById('gkpi-month-change-sub').textContent = `Z poprzednich mies.: ${formatPLN(grandFromPrev)}`;
+
+            document.getElementById('gkpi-goals-count').textContent = String(appState.goals.length);
+            document.getElementById('gkpi-goals-count-sub').textContent = `Cele z kwotą: ${targetGoalsCount} • Systematyczne: ${ongoingGoalsCount}`;
+
             document.getElementById('gkpi-avg').textContent = formatPLN(avgMonthly);
             document.getElementById('gkpi-avg-sub').textContent = `Na podstawie ${activeMonthsKeys.length} ${activeMonthsKeys.length === 1 ? 'miesiąca' : 'miesięcy'}`;
 
@@ -1452,15 +1570,70 @@
                 grid.innerHTML = `
                     <div class="col-span-full app-card border rounded-2xl p-10 text-center">
                         <div class="text-3xl mb-2">🏦</div>
-                        <h3 class="text-base font-bold mb-1">Brak celów oszczędnościowych</h3>
-                        <p class="text-sm text-muted">Dodaj swój pierwszy cel powyżej (np. Poduszka finansowa lub Wakacje), aby śledzić oszczędności narastająco z miesiąca na miesiąc.</p>
+                        <h3 class="text-base font-bold mb-1">Brak skarbonek i celów oszczędnościowych</h3>
+                        <p class="text-sm text-muted">Dodaj pierwszą skarbonkę powyżej — z konkretną kwotą docelową lub jako systematyczne odkładanie bez celu finansowego.</p>
                     </div>
                 `;
             } else {
                 grid.innerHTML = appState.goals.map(goal => {
                     const st = getGoalStats(goal, refMonth);
-                    const achieved = st.totalSaved >= st.target && st.target > 0;
                     const currSign = st.currentMonthNet >= 0 ? '+' : '−';
+                    const futureBadge = st.hasFutureTx
+                        ? `<div class="text-[11px] text-muted mt-0.5">Saldo całkowite (z przyszłymi mies.): <strong>${formatPLN(st.totalAllTime)}</strong></div>`
+                        : '';
+
+                    let middleSectionHtml = '';
+                    let headerBadgeHtml = '';
+                    let subtitleHtml = '';
+
+                    if (st.hasTarget) {
+                        const achieved = st.upToRefMonth >= st.target && st.target > 0;
+                        subtitleHtml = `<p class="text-xs text-muted">Cel: ${formatPLN(st.target)}</p>`;
+                        headerBadgeHtml = achieved
+                            ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0">Cel osiągnięty!</span>`
+                            : `<span class="text-xs font-bold shrink-0" style="color:${goal.color}">${st.pct}%</span>`;
+
+                        middleSectionHtml = `
+                            <div>
+                                <div class="flex items-baseline justify-between mb-1.5">
+                                    <span class="text-xl font-bold">${formatPLN(st.upToRefMonth)}</span>
+                                    <span class="text-xs text-muted">${achieved ? 'Zebrano 100%' : `Brakuje: ${formatPLN(st.remaining)}`}</span>
+                                </div>
+                                <div class="w-full h-2.5 rounded-full app-subtle overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-300" style="width:${st.pct}%; background-color:${goal.color}"></div>
+                                </div>
+                                ${futureBadge}
+                            </div>
+                        `;
+                    } else {
+                        subtitleHtml = `<p class="text-xs text-muted">Bez limitu kwotowego</p>`;
+                        headerBadgeHtml = `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-400 shrink-0">Systematyczne odkładanie</span>`;
+
+                        const monthStatusBadge = st.depositedThisMonth
+                            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">✓ Odłożono w tym mies.</span>`
+                            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium app-subtle text-muted">Brak wpłaty w tym mies.</span>`;
+
+                        middleSectionHtml = `
+                            <div class="space-y-2">
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <span class="text-2xl font-bold">${formatPLN(st.upToRefMonth)}</span>
+                                    ${monthStatusBadge}
+                                </div>
+                                ${futureBadge}
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div class="p-2 rounded-xl app-subtle border">
+                                        <div class="text-[11px] text-muted">Miesiące z wpłatą</div>
+                                        <div class="font-bold mt-0.5">${st.depositMonthsCount}</div>
+                                    </div>
+                                    <div class="p-2 rounded-xl app-subtle border">
+                                        <div class="text-[11px] text-muted">Średnia wpłata / mies.</div>
+                                        <div class="font-bold mt-0.5">${formatPLN(st.avgDepositMonth)}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
                     return `
                     <div class="app-card border rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
                         <div class="space-y-3">
@@ -1471,25 +1644,13 @@
                                     </span>
                                     <div>
                                         <h3 class="font-bold text-base leading-tight">${escapeHtml(goal.name)}</h3>
-                                        <p class="text-xs text-muted">Cel: ${formatPLN(st.target)}</p>
+                                        ${subtitleHtml}
                                     </div>
                                 </div>
-                                ${achieved
-                                    ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0">Cel osiągnięty!</span>`
-                                    : `<span class="text-xs font-bold" style="color:${goal.color}">${st.pct}%</span>`
-                                }
+                                ${headerBadgeHtml}
                             </div>
 
-                            <!-- Kwota zebrana i pasek postępu -->
-                            <div>
-                                <div class="flex items-baseline justify-between mb-1.5">
-                                    <span class="text-xl font-bold">${formatPLN(st.totalSaved)}</span>
-                                    <span class="text-xs text-muted">${achieved ? 'Zebrano 100%' : `Brakuje: ${formatPLN(st.remaining)}`}</span>
-                                </div>
-                                <div class="w-full h-2.5 rounded-full app-subtle overflow-hidden">
-                                    <div class="h-full rounded-full transition-all duration-300" style="width:${st.pct}%; background-color:${goal.color}"></div>
-                                </div>
-                            </div>
+                            ${middleSectionHtml}
 
                             <!-- Rozbicie przeniesienia z poprzednich miesięcy -->
                             <div class="p-2.5 rounded-xl app-subtle border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1">
@@ -1816,7 +1977,7 @@
                     if (parsed && typeof parsed === 'object' && ('months' in parsed || 'goals' in parsed)) {
                         appState = {
                             months: parsed.months || {},
-                            goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+                            goals: Array.isArray(parsed.goals) ? parsed.goals.map(normalizeGoal) : [],
                             savingsTransactions: Array.isArray(parsed.savingsTransactions) ? parsed.savingsTransactions : []
                         };
                         saveState();
